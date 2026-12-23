@@ -10,7 +10,7 @@ module.exports = {
       'progress',
       'html:cucumber-report/report.html',
       'json:cucumber-report/cucumber.json',
-      './reporters/flaky-reporter.ts:cucumber-report/flaky-scenarios.json',
+      './reporters/flaky-reporter.mjs:cucumber-report/flaky-scenarios.json',
     ],
     retry: config.retries,
     parallel: config.parallel,
