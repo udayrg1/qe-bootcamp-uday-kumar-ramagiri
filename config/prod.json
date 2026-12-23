@@ -4,6 +4,7 @@
   "headless": true,
   "video": true,
   "retries": 2,
+  "parallel": 2,
   "timeouts": {
     "test": 90000,
     "action": 20000,

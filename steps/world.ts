@@ -5,7 +5,7 @@ export class CustomWorld extends World {
   browser!: Browser;
   context!: BrowserContext;
   page!: Page;
-  testData!: Record<string, any>;
+  testData!: Record<string, unknown>;
 
   constructor(options: IWorldOptions) {
     super(options);

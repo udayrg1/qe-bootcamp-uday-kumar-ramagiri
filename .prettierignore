@@ -1,0 +1,9 @@
+node_modules/
+package-lock.json
+cucumber-report/
+videos/
+traces/
+screenshots/
+.vscode/
+.mcp.json
+.playwright-mcp/

@@ -21,7 +21,10 @@ export function resolveLocator(template: string, params: Record<string, string> 
 }
 
 // Test data lives in testdata/<feature-file-name>.json, keyed by scenario name.
-export function loadTestData<T = Record<string, any>>(featureName: string, scenarioName: string): T {
+export function loadTestData<T = Record<string, unknown>>(
+  featureName: string,
+  scenarioName: string,
+): T {
   const data = readJson<Record<string, T>>('testdata', `${featureName}.json`);
   if (!(scenarioName in data)) {
     throw new Error(`No test data for scenario "${scenarioName}" in testdata/${featureName}.json`);

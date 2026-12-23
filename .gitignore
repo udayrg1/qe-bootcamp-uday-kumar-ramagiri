@@ -13,3 +13,5 @@ blob-report/
 .playwright-mcp/
 cucumber-report/
 videos/
+traces/
+screenshots/
