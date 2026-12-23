@@ -1,0 +1,4 @@
+{
+  "categoriesHeader": "#cat",
+  "categoryLink": "a#itemc:text-is(\"{name}\")"
+}

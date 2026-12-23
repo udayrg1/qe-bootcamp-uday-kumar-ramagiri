@@ -1,0 +1,59 @@
+name: Smoke Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      env:
+        description: Target environment
+        type: choice
+        options: [qa, stage, prod]
+        default: qa
+      browser:
+        description: Browser
+        type: choice
+        options: [chromium, firefox, webkit]
+        default: chromium
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ENV: ${{ inputs.env || 'qa' }}
+      BROWSER: ${{ inputs.browser || 'chromium' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps ${{ env.BROWSER }}
+
+      - name: Run Cucumber smoke tests
+        run: npm run test:smoke
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-report-${{ env.ENV }}-${{ env.BROWSER }}
+          path: cucumber-report/
+          if-no-files-found: ignore
+
+      - name: Upload failure videos
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-videos-${{ env.ENV }}-${{ env.BROWSER }}
+          path: videos/
+          if-no-files-found: ignore
