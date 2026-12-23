@@ -9,5 +9,11 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["pages/**/*.ts", "steps/**/*.ts", "utils/**/*.ts"]
+  "include": [
+    "pages/**/*.ts",
+    "steps/**/*.ts",
+    "utils/**/*.ts",
+    "reporters/**/*.ts",
+    "scripts/**/*.ts"
+  ]
 }

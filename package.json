@@ -2,20 +2,33 @@
   "name": "demoblaze-playwright",
   "version": "1.0.0",
   "private": true,
+  "type": "commonjs",
   "scripts": {
     "test": "cucumber-js",
     "test:smoke": "cucumber-js --tags @smoke",
     "test:qa": "cross-env ENV=qa cucumber-js",
     "test:stage": "cross-env ENV=stage cucumber-js",
     "test:prod": "cross-env ENV=prod cucumber-js",
-    "test:headed": "cross-env HEADLESS=false cucumber-js"
+    "test:headed": "cross-env HEADLESS=false cucumber-js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "validate:locators": "ts-node scripts/validate-locators.ts",
+    "dry-run": "cucumber-js --dry-run",
+    "validate": "npm run typecheck && npm run lint && npm run format:check && npm run validate:locators && npm run dry-run"
   },
   "devDependencies": {
     "@cucumber/cucumber": "^13.3.0",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.49.0",
     "@types/node": "^22.0.0",
     "cross-env": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
     "ts-node": "^10.9.2",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.77.0"
   }
 }

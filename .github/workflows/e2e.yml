@@ -3,6 +3,8 @@ name: Smoke Tests
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       env:
@@ -18,7 +20,7 @@ on:
 
 concurrency:
   group: e2e-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   e2e:
@@ -37,7 +39,23 @@ jobs:
 
       - run: npm ci
 
-      - run: npx playwright install --with-deps ${{ env.BROWSER }}
+      - name: Static checks (typecheck, lint, format, locators, dry-run)
+        run: npm run validate
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.BROWSER }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install browser and system dependencies
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps ${{ env.BROWSER }}
+
+      - name: Install system dependencies only (browser cached)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps ${{ env.BROWSER }}
 
       - name: Run Cucumber smoke tests
         run: npm run test:smoke
@@ -50,10 +68,13 @@ jobs:
           path: cucumber-report/
           if-no-files-found: ignore
 
-      - name: Upload failure videos
+      - name: Upload failure artifacts (videos, traces, screenshots)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: failure-videos-${{ env.ENV }}-${{ env.BROWSER }}
-          path: videos/
+          name: failure-artifacts-${{ env.ENV }}-${{ env.BROWSER }}
+          path: |
+            videos/
+            traces/
+            screenshots/
           if-no-files-found: ignore

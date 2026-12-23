@@ -7,8 +7,10 @@ import { loadTestData } from '../utils/json-loader';
 import { config } from '../utils/config';
 
 const launchers = { chromium, firefox, webkit };
-// Every scenario is recorded; the recording is deleted unless the scenario fails.
-const VIDEO_DIR = path.resolve(__dirname, '..', 'videos');
+const ROOT = path.resolve(__dirname, '..');
+const VIDEO_DIR = path.join(ROOT, 'videos');
+const TRACE_DIR = path.join(ROOT, 'traces');
+const SCREENSHOT_DIR = path.join(ROOT, 'screenshots');
 
 setDefaultTimeout(config.timeouts.test);
 
@@ -31,13 +33,24 @@ Before(async function (this: CustomWorld, { pickle }) {
   });
   this.context.setDefaultTimeout(config.timeouts.action);
   this.context.setDefaultNavigationTimeout(config.timeouts.navigation);
+  await this.context.tracing.start({ screenshots: true, snapshots: true });
   this.page = await this.context.newPage();
 });
 
+// Every scenario is traced and recorded, but artifacts are kept only for failed attempts.
+// The attempt id keeps retried attempts of the same scenario from overwriting each other.
 After(async function (this: CustomWorld, scenario) {
   const failed = scenario.result?.status === Status.FAILED;
+  const artifactName = `${scenario.pickle.name.replace(/[^\w-]+/g, '_')}_${scenario.testCaseStartedId.slice(0, 8)}`;
+
   if (failed) {
-    this.attach(await this.page.screenshot(), 'image/png');
+    const screenshot = await this.page.screenshot({
+      path: path.join(SCREENSHOT_DIR, `${artifactName}.png`),
+    });
+    this.attach(screenshot, 'image/png');
+    await this.context.tracing.stop({ path: path.join(TRACE_DIR, `${artifactName}.zip`) });
+  } else {
+    await this.context.tracing.stop();
   }
 
   const video = this.page.video();
@@ -45,7 +58,7 @@ After(async function (this: CustomWorld, scenario) {
 
   if (video) {
     if (failed) {
-      const file = path.join(VIDEO_DIR, `${scenario.pickle.name.replace(/[^\w-]+/g, '_')}.webm`);
+      const file = path.join(VIDEO_DIR, `${artifactName}.webm`);
       await video.saveAs(file);
       this.attach(fs.readFileSync(file), 'video/webm');
     }

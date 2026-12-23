@@ -8,16 +8,19 @@ Given('the user launches the Demoblaze home page', async function (this: CustomW
 });
 
 Then('the page title should match the test data', async function (this: CustomWorld) {
-  await expect(this.page).toHaveTitle(this.testData.title);
+  await expect(this.page).toHaveTitle(this.testData.title as string);
 });
 
 Then('the categories header should be displayed', async function (this: CustomWorld) {
   await expect(new HomePage(this.page).categoriesHeader).toBeVisible();
 });
 
-Then('the product categories from the test data should be displayed', async function (this: CustomWorld) {
-  const home = new HomePage(this.page);
-  for (const category of this.testData.categories as string[]) {
-    await expect(home.categoryLink(category)).toBeVisible();
-  }
-});
+Then(
+  'the product categories from the test data should be displayed',
+  async function (this: CustomWorld) {
+    const home = new HomePage(this.page);
+    for (const category of this.testData.categories as string[]) {
+      await expect(home.categoryLink(category)).toBeVisible();
+    }
+  },
+);

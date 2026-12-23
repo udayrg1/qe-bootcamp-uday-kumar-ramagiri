@@ -14,6 +14,7 @@ export interface EnvConfig {
   headless: boolean;
   video: boolean;
   retries: number;
+  parallel: number;
   timeouts: { test: number; action: number; navigation: number; expect: number };
 }
 
@@ -29,7 +30,9 @@ function loadConfig(): EnvConfig {
 
   const browser = (process.env.BROWSER ?? fileConfig.browser).toLowerCase();
   if (!SUPPORTED_BROWSERS.includes(browser as BrowserName)) {
-    throw new Error(`Unsupported BROWSER "${browser}". Use one of: ${SUPPORTED_BROWSERS.join(', ')}`);
+    throw new Error(
+      `Unsupported BROWSER "${browser}". Use one of: ${SUPPORTED_BROWSERS.join(', ')}`,
+    );
   }
 
   return {
@@ -37,9 +40,12 @@ function loadConfig(): EnvConfig {
     env: env as EnvName,
     baseUrl: process.env.BASE_URL ?? fileConfig.baseUrl,
     browser: browser as BrowserName,
-    headless: process.env.HEADLESS !== undefined ? process.env.HEADLESS !== 'false' : fileConfig.headless,
+    headless:
+      process.env.HEADLESS !== undefined ? process.env.HEADLESS !== 'false' : fileConfig.headless,
     video: process.env.VIDEO !== undefined ? process.env.VIDEO !== 'false' : fileConfig.video,
     retries: process.env.RETRIES !== undefined ? Number(process.env.RETRIES) : fileConfig.retries,
+    parallel:
+      process.env.PARALLEL !== undefined ? Number(process.env.PARALLEL) : fileConfig.parallel,
   };
 }
 
